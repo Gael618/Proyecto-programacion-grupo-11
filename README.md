@@ -1,3 +1,5 @@
-# Proyecto-programacion-grupo-11
-Este es el proyecto de programación del GIA de Gael Pérez, Darío Robles, Ángel Puente y Juanma Rodríguez. Grupo 11
-
+# Grupo 11. Análisis telemétrico y aerodinámico del lanzamiento de una sonda a Marte.
+- Gael Pérez Rubio
+- Darío Robles Zamora
+- Ángel Puente Sesto
+- Juan Manuel Rodríguez Ortiz
