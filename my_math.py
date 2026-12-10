@@ -231,13 +231,27 @@ def integracion_scipy(x, y):
 # ----------------------------------------------------------------------------
 
 def _validar_nodos(x_tab):
-    """Comprueba que los nodos x_tab son estrictamente crecientes.
+    """Comprueba que hay al menos 2 nodos y que x_tab es estrictamente creciente.
     Asi se descartan nodos repetidos (que dividirian por cero) y tablas desordenadas.
     Devuelve x_tab como array float."""
     x_tab = np.asarray(x_tab, dtype=float)
+    if len(x_tab) < 2:
+        raise ValueError("Hacen falta al menos 2 nodos para formar un tramo")
     if not np.all(np.diff(x_tab) > 0):
         raise ValueError("Los nodos x_tab deben ser estrictamente crecientes (sin repetidos)")
     return x_tab
+
+
+def _tramo_de_cada_punto(x_tab, x):
+    """Indice del tramo [x_tab[i], x_tab[i+1]] en el que cae cada punto de x.
+
+    np.searchsorted(x_tab, x, side="right") dice en que posicion habria que
+    insertar cada x para que la tabla siguiera ordenada; restando 1 obtenemos el
+    nodo de la izquierda, es decir, el tramo. Se hace para todos los puntos a la
+    vez, sin recorrerlos. np.clip mete x = x_tab[-1] (ultimo nodo) en el ultimo
+    tramo y evita indices fuera de la tabla (esos puntos se ponen luego a NaN)."""
+    n_tramos = len(x_tab) - 1
+    return np.clip(np.searchsorted(x_tab, x, side="right") - 1, 0, n_tramos - 1)
 
 
 def my_interpolacion_vandermonde(x_tab, y_tab, x):
@@ -245,29 +259,34 @@ def my_interpolacion_vandermonde(x_tab, y_tab, x):
 
     En cada tramo [x_i, x_{i+1}] buscamos la recta y = c0 + c1 x que pasa por
     los dos nodos. Eso es el sistema 2x2  [1 x_i; 1 x_{i+1}] (c0, c1) = (y_i, y_{i+1}),
-    que resolvemos con my_gauss.
+    que resolvemos con my_gauss (Vandermonde, como en week7). Hay un sistema por
+    TRAMO de la tabla, no por dato; despues todos los puntos se evaluan a la vez.
 
     Parametros: x_tab, y_tab (nodos de la tabla, x_tab estrictamente creciente),
-    x (puntos donde queremos evaluar).
+    x (array de puntos donde queremos evaluar).
     IMPORTANTE: se espera que x este dentro de [x_tab[0], x_tab[-1]].
     Fuera de ese rango no se extrapola y el resultado es NaN.
     Devuelve un array de la misma longitud que x."""
     x_tab = _validar_nodos(x_tab)
     y_tab = np.asarray(y_tab, dtype=float)
     x = np.asarray(x, dtype=float)
+    n_tramos = len(x_tab) - 1
 
-    resultado = np.full(len(x), np.nan)
-    for i in range(len(x_tab) - 1):
-        x0 = x_tab[i]
-        x1 = x_tab[i + 1]
-        # Sistema de Vandermonde 2x2 del tramo i
-        V = np.array([[1.0, x0],
-                      [1.0, x1]])
-        c = my_gauss(V, np.array([y_tab[i], y_tab[i + 1]]))   # c[0] ordenada, c[1] pendiente
+    # 1) Coeficientes de la recta de cada tramo: fila i = (c0, c1) del tramo i.
+    #    El bucle es sobre los tramos de la tabla (6 en el apartado 4), porque
+    #    cada tramo es un sistema 2x2 distinto que resolvemos con my_gauss.
+    coef = np.zeros((n_tramos, 2))
+    for i in range(n_tramos):
+        V = np.array([[1.0, x_tab[i]],
+                      [1.0, x_tab[i + 1]]])
+        coef[i, :] = my_gauss(V, y_tab[i:i + 2])   # coef[i, 0] ordenada, coef[i, 1] pendiente
 
-        # Puntos que caen dentro de este tramo (mascara booleana)
-        mascara = (x >= x0) & (x <= x1)
-        resultado[mascara] = c[0] + c[1] * x[mascara]
+    # 2) Evaluacion vectorizada: cada punto usa la recta de su tramo
+    tramo = _tramo_de_cada_punto(x_tab, x)
+    resultado = coef[tramo, 0] + coef[tramo, 1] * x
+
+    # Sin extrapolacion: los puntos fuera de la tabla valen NaN
+    resultado[(x < x_tab[0]) | (x > x_tab[-1])] = np.nan
     return resultado
 
 
@@ -275,7 +294,9 @@ def my_interpolacion_lagrange(x_tab, y_tab, x):
     """Interpolacion lineal por tramos con la formula de Lagrange de grado 1.
 
     En cada tramo: y = y_i (x - x_{i+1}) / (x_i - x_{i+1}) + y_{i+1} (x - x_i) / (x_{i+1} - x_i)
-    Cada termino vale y_i (o y_{i+1}) en su nodo y 0 en el otro: la recta pasa por los dos.
+    Cada termino vale y_i (o y_{i+1}) en su nodo y 0 en el otro: la recta pasa
+    por los dos (polinomio de Lagrange de grado 1, como en week10).
+    Sin bucles: se localiza el tramo de cada punto y se evaluan todos a la vez.
 
     Parametros y devolucion: igual que my_interpolacion_vandermonde.
     IMPORTANTE: se espera que x este dentro de [x_tab[0], x_tab[-1]] (si no, NaN)."""
@@ -283,16 +304,17 @@ def my_interpolacion_lagrange(x_tab, y_tab, x):
     y_tab = np.asarray(y_tab, dtype=float)
     x = np.asarray(x, dtype=float)
 
-    resultado = np.full(len(x), np.nan)
-    for i in range(len(x_tab) - 1):
-        x0 = x_tab[i]
-        x1 = x_tab[i + 1]
-        y0 = y_tab[i]
-        y1 = y_tab[i + 1]
+    # Nodos izquierdo (x0, y0) y derecho (x1, y1) del tramo de cada punto
+    tramo = _tramo_de_cada_punto(x_tab, x)
+    x0 = x_tab[tramo]
+    x1 = x_tab[tramo + 1]
+    y0 = y_tab[tramo]
+    y1 = y_tab[tramo + 1]
 
-        mascara = (x >= x0) & (x <= x1)
-        xm = x[mascara]
-        resultado[mascara] = y0 * (xm - x1) / (x0 - x1) + y1 * (xm - x0) / (x1 - x0)
+    resultado = y0 * (x - x1) / (x0 - x1) + y1 * (x - x0) / (x1 - x0)
+
+    # Sin extrapolacion: los puntos fuera de la tabla valen NaN
+    resultado[(x < x_tab[0]) | (x > x_tab[-1])] = np.nan
     return resultado
 
 

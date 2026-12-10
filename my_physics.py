@@ -109,8 +109,8 @@ def apartado1():
 
     m1, m2, m3 = soluciones["my_gauss"]
     lineas.append(f"-> Masa total = {m1 + m2 + m3:.2f} kg (enunciado: 50000 kg)")
-    lineas.append(f"   m1 = {m1:.2f} kg = 2 m2 ({2 * m2:.2f} kg): se cumple la relacion del enunciado.")
-    lineas.append("   Las tres masas son positivas: reparto fisicamente posible.")
+    lineas.append(f"   m1 = {m1:.2f} kg = 2 m2 ({2 * m2:.2f} kg): se cumple la relación del enunciado.")
+    lineas.append("   Las tres masas son positivas: reparto físicamente posible.")
     texto = "\n".join(lineas)
     return soluciones, texto
 
@@ -128,12 +128,12 @@ def apartado2():
     dif = abs(theta_my - theta_np).max()
 
     lineas = [f"my_regresion   : P = {theta_my[0]:.4f} V {theta_my[1]:+.4f} kPa",
-              f"regresion numpy: P = {theta_np[0]:.4f} V {theta_np[1]:+.4f} kPa",
-              f"Dif. max. entre metodos = {dif:.1e} kPa",
-              f"R^2 = {R2:.5f}  (1 = ajuste perfecto)",
+              f"regresión numpy: P = {theta_np[0]:.4f} V {theta_np[1]:+.4f} kPa",
+              f"Dif. máx. entre métodos = {dif:.1e} kPa",
+              f"R² = {R2:.5f}  (1 = ajuste perfecto)",
               f"-> Pendiente = {theta_np[0]:.2f} kPa/V: cada voltio del sensor",
-              f"   equivale a {theta_np[0]:.2f} kPa de presion dinamica.",
-              f"   Ordenada = {theta_np[1]:.2f} kPa: error de cero pequeno frente a 101 kPa."]
+              f"   equivale a {theta_np[0]:.2f} kPa de presión dinámica.",
+              f"   Ordenada = {theta_np[1]:.2f} kPa: error de cero pequeño frente a 101 kPa."]
     texto = "\n".join(lineas)
     return theta_my, theta_np, texto
 
@@ -169,11 +169,11 @@ def apartado3(t=t_vuelo, v_datos=v_vuelo):
               f"h(120 s) Simpson         = {hS[-1]:.1f} m",
               f"h(120 s) Trapecio scipy  = {hN[-1]:.1f} m",
               f"h exacta(120 s)          = {h_ex[-1]:.1f} m",
-              f"Error max. Trapecio       = {err_T:.2f} m",
-              f"Error max. Simpson (pares) = {err_S:.4f} m",
-              f"Error max. Trapecio scipy = {err_N:.2f} m",
+              f"Error máx. Trapecio       = {err_T:.2f} m",
+              f"Error máx. Simpson (pares) = {err_S:.4f} m",
+              f"Error máx. Trapecio scipy = {err_N:.2f} m",
               f"-> En 2 min asciende {hT[-1] / 1000:.2f} km (en SI: {hT[-1]:.0f} m).",
-              "   Supera la linea de Karman (100 km): ya esta en el espacio."]
+              "   Supera la línea de Kármán (100 km): ya está en el espacio."]
     texto = "\n".join(lineas)
     return h, texto
 
@@ -215,19 +215,19 @@ def apartado4(h, t=t_vuelo):
     dif_V = abs(rho["my_vandermonde"] - rho["numpy.interp"]).max()
     dif_L = abs(rho["my_lagrange"] - rho["numpy.interp"]).max()
 
-    lineas = [f"rho(0 s)  = {rho['numpy.interp'][0]:.3f} kg/m^3 (nivel del mar)",
-              f"rho(30 s) = {rho['numpy.interp'][30]:.4f} kg/m^3 (h = {h_real[30]:.0f} m)",
-              f"Dif. max. Vandermonde-numpy = {dif_V:.1e} kg/m^3",
-              f"Dif. max. Lagrange-numpy    = {dif_L:.1e} kg/m^3"]
+    lineas = [f"ρ(0 s)  = {rho['numpy.interp'][0]:.3f} kg/m³ (nivel del mar)",
+              f"ρ(30 s) = {rho['numpy.interp'][30]:.4f} kg/m³ (h = {h_real[30]:.0f} m)",
+              f"Dif. máx. Vandermonde-numpy = {dif_V:.1e} kg/m³",
+              f"Dif. máx. Lagrange-numpy    = {dif_L:.1e} kg/m³"]
     if t_cruce is None:
         lineas.append("-> h no supera 30 km en el intervalo estudiado.")
     else:
         lineas.append(f"-> h cruza 30 km hacia t = {t_cruce:.2f} s (interpolado);")
         lineas.append(f"   el primer nodo discreto fuera de la tabla es t = {t[k_nodo]:.0f} s.")
-        lineas.append(f"   Desde ese instante rho = {rho['numpy.interp'][k_nodo]:.3f} kg/m^3 (saturado).")
-    lineas.append("-> Al subir, el aire se enrarece y baja la carga aerodinamica.")
-    lineas.append("   Por encima de 30 km se satura en 0.018 kg/m^3")
-    lineas.append("   (aproximacion conservadora: sobrestima rho).")
+        lineas.append(f"   Desde ese instante ρ = {rho['numpy.interp'][k_nodo]:.3f} kg/m³ (saturado).")
+    lineas.append("-> Al subir, el aire se enrarece y baja la carga aerodinámica.")
+    lineas.append("   Por encima de 30 km se satura en 0.018 kg/m³")
+    lineas.append("   (aproximación conservadora: sobrestima ρ).")
     texto = "\n".join(lineas)
     return rho, texto
 
@@ -255,11 +255,11 @@ def apartado5(t=t_vuelo, v_datos=v_vuelo):
     i = argmax(a_my)                                # indice del maximo de aceleracion
     dif = abs(a_my - a_np).max()
 
-    lineas = [f"a(0)   = {a_my[0]:.3f} m/s^2 (1.er orden) | {a0_3p:.3f} (3 ptos, 2.o orden)",
-              f"a(120) = {a_my[-1]:.3f} m/s^2 (1.er orden) | {aN_3p:.3f} (3 ptos, 2.o orden)",
-              f"a_max  = {a_my[i]:.2f} m/s^2 = {a_my[i] / g0:.2f} g en t = {t[i]:.0f} s",
-              f"Dif. max. my_ vs numpy.gradient = {dif:.1e} m/s^2",
-              f"-> Maximo empuje neto hacia t = {t[i]:.0f} s, cerca del centro de la subida logistica.",
+    lineas = [f"a(0)   = {a_my[0]:.3f} m/s² (1.er orden) | {a0_3p:.3f} (3 ptos, 2.º orden)",
+              f"a(120) = {a_my[-1]:.3f} m/s² (1.er orden) | {aN_3p:.3f} (3 ptos, 2.º orden)",
+              f"a_max  = {a_my[i]:.2f} m/s² = {a_my[i] / g0:.2f} g en t = {t[i]:.0f} s",
+              f"Dif. máx. my_ vs numpy.gradient = {dif:.1e} m/s²",
+              f"-> Máximo empuje neto hacia t = {t[i]:.0f} s, cerca del centro de la subida logística.",
               f"   {a_my[i] / g0:.2f} g < 4 g: carga estructural aceptable para la sonda."]
     texto = "\n".join(lineas)
     return a_my, a_np, a_ext2, texto

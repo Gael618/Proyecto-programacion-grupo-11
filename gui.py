@@ -56,7 +56,7 @@ def vista2(ax):
     theta_my, theta_np, texto = apartado2()
     ax.plot(V_sensor, P_sensor, "ko", label="Datos de calibración")
     ax.plot(V_sensor, theta_my[0] * V_sensor + theta_my[1], "-", lw=3, label="my_regresion")
-    ax.plot(V_sensor, theta_np[0] * V_sensor + theta_np[1], "--", lw=2, label="regresion numpy")
+    ax.plot(V_sensor, theta_np[0] * V_sensor + theta_np[1], "--", lw=2, label="regresión numpy")
     ax.set(title="Apartado 2: Calibración del sensor de presión dinámica",
            xlabel="Voltaje V [V]", ylabel="Presión P [kPa]")
     cuadro(ax, 0.02, 0.98, texto)
@@ -94,7 +94,7 @@ def vista5(ax):
     # Triangulos huecos: se ve que quedan algo por debajo del inicio/fin de la curva
     # (5.644 frente a 5.777 m/s^2), que es el error de la formula de 1.er orden
     ax.plot([t_vuelo[0], t_vuelo[-1]], a_ext2, "^", ms=9, mfc="none", mec="tab:green", mew=2,
-            label="extremos 3 ptos (2.o orden)")
+            label="extremos 3 ptos (2.º orden)")
     ax.plot(t_vuelo[a_my.argmax()], a_my.max(), "ro", label="a_max")
     ax.set(title="Apartado 5: Aceleración estructural a(t) = dv/dt",
            xlabel="Tiempo t [s]", ylabel="Aceleración a [m/s²]", ylim=(0, 48))
