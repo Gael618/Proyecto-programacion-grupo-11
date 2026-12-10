@@ -32,40 +32,33 @@ def my_gauss(A, b):
     # 1) Eliminacion hacia delante: hacemos ceros debajo de la diagonal.
     #    En la columna i restamos a cada fila k > i un multiplo de la fila i
     #    para anular A[k, i]. Asi la matriz queda triangular superior.
+    #    (Mismo esquema que Gauss de week6: cada fila se opera ENTERA, sin
+    #    recorrer sus elementos uno a uno.)
     for i in range(n):
-        # Pivoteo parcial: buscamos la fila con mayor |valor| en la columna i
-        # (evita dividir por numeros pequenos que amplifican el error de redondeo)
-        p = i
-        for k in range(i + 1, n):
-            if abs(A[k, i]) > abs(A[p, i]):
-                p = k
+        # Pivoteo parcial: fila (de la i hacia abajo) con mayor |valor| en la
+        # columna i. argmax da la posicion dentro de A[i:, i]; por eso se suma i.
+        # (Evita dividir por numeros pequenos que amplifican el error de redondeo.)
+        p = i + np.argmax(np.abs(A[i:, i]))
         # Intercambio de filas i y p (en A y en b, para mantener el sistema)
         if p != i:
-            fila_temporal = A[i].copy()
-            A[i] = A[p]
-            A[p] = fila_temporal
-            valor_temporal = b[i]
-            b[i] = b[p]
-            b[p] = valor_temporal
+            A[[i, p], :] = A[[p, i], :]
+            b[i], b[p] = b[p], b[i]
 
         # Tras el pivoteo, el pivote A[i, i] debe ser no nulo
         if abs(A[i, i]) < 1e-12:
             raise ValueError("Matriz singular o mal condicionada")
 
-        # Eliminacion: multiplicador = A[k, i] / A[i, i]
+        # Eliminacion: a la fila k le restamos la fila i multiplicada
         for k in range(i + 1, n):
             multiplicador = A[k, i] / A[i, i]
-            for j in range(i, n):
-                A[k, j] = A[k, j] - multiplicador * A[i, j]
+            A[k, :] = A[k, :] - multiplicador * A[i, :]
             b[k] = b[k] - multiplicador * b[i]
 
-    # 2) Sustitucion regresiva: despejamos desde la ultima incognita hacia la primera
+    # 2) Sustitucion regresiva: despejamos desde la ultima incognita hacia la primera.
+    #    np.dot hace de golpe la suma de A[i, j] * x[j] para las j > i.
     x = np.zeros(n)
     for i in range(n - 1, -1, -1):
-        suma = 0.0
-        for j in range(i + 1, n):
-            suma = suma + A[i, j] * x[j]
-        x[i] = (b[i] - suma) / A[i, i]
+        x[i] = (b[i] - np.dot(A[i, i + 1:], x[i + 1:])) / A[i, i]
     return x
 
 
@@ -112,9 +105,8 @@ def my_gauss_seidel(A, b, tol=1e-10, max_iter=500):
     b = np.asarray(b, dtype=float)
     n = len(b)
 
-    for i in range(n):
-        if abs(A[i, i]) < 1e-12:
-            raise ValueError("Hay un elemento nulo en la diagonal: Gauss-Seidel no se puede aplicar")
+    if np.any(np.abs(np.diag(A)) < 1e-12):
+        raise ValueError("Hay un elemento nulo en la diagonal: Gauss-Seidel no se puede aplicar")
 
     x = np.zeros(n)
     k = 0
@@ -124,14 +116,13 @@ def my_gauss_seidel(A, b, tol=1e-10, max_iter=500):
         if k >= max_iter:
             raise RuntimeError("my_gauss_seidel no converge en max_iter iteraciones")
         x_anterior = x.copy()
-        # Fila i: A[i,i] x_i = b_i - sum_{j != i} A[i,j] x_j
-        # Como x ya se va actualizando, para j < i usamos el valor nuevo.
+        # Fila i: A[i,i] x_i = b_i - sum_{j < i} A[i,j] x_j - sum_{j > i} A[i,j] x_j
+        # (como Gauss_Seidel de week9). Las filas van en orden porque cada una
+        # usa los valores que acaban de calcular las anteriores.
         for i in range(n):
-            suma = 0.0
-            for j in range(n):
-                if j != i:
-                    suma = suma + A[i, j] * x[j]
-            x[i] = (b[i] - suma) / A[i, i]
+            suma_nuevos = np.dot(A[i, :i], x[:i])           # j < i: ya actualizados
+            suma_viejos = np.dot(A[i, i + 1:], x[i + 1:])   # j > i: de la iteracion anterior
+            x[i] = (b[i] - suma_nuevos - suma_viejos) / A[i, i]
         error = np.linalg.norm(x - x_anterior)
         k = k + 1
         # Igual que en Jacobi: tolerancia no inferior a la resolucion de float64

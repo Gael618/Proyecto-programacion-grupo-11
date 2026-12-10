@@ -189,17 +189,19 @@ def apartado4(h, t=t_vuelo):
     H_MAX = altitudes_tab[-1]              # 30000 m: techo de la tabla
     h_real = array(h, dtype=float)         # copia float64: no tocamos el array original
 
-    # Busqueda del primer instante en que h supera 30 km (recorrido secuencial).
+    # Primer instante en que h supera 30 km, sin recorrer los datos con un bucle:
+    # 'fuera' es un array de True/False y argmax devuelve la posicion del PRIMER
+    # True (True cuenta como 1, el maximo). h[0] = 0 (despega desde el suelo),
+    # asi que ese primer True nunca es el nodo 0 y siempre existe el nodo anterior.
     # Se interpola linealmente entre los dos nodos que rodean a 30 km para
     # estimar el cruce continuo; el primer nodo discreto fuera de tabla es otro dato.
+    fuera = h_real > H_MAX
     t_cruce = None
     k_nodo = None
-    for k in range(1, len(h_real)):
-        if h_real[k] > H_MAX:
-            k_nodo = k
-            fraccion = (H_MAX - h_real[k - 1]) / (h_real[k] - h_real[k - 1])
-            t_cruce = t[k - 1] + fraccion * (t[k] - t[k - 1])
-            break
+    if fuera.any():
+        k_nodo = argmax(fuera)
+        fraccion = (H_MAX - h_real[k_nodo - 1]) / (h_real[k_nodo] - h_real[k_nodo - 1])
+        t_cruce = t[k_nodo - 1] + fraccion * (t[k_nodo] - t[k_nodo - 1])
 
     # SATURACION (clip) fisica: la tabla llega solo hasta 30 km. Por encima no hay
     # datos, asi que h se recorta a 30 km y rho se queda en 0.018 kg/m^3.
