@@ -1,7 +1,7 @@
 # ****************************************************************************
 # SONDA A MARTE (Ares-I) - Modulo: test_math.py
 # Pruebas de los metodos numericos de my_math.py (funciones, sin clases).
-# Cada prueba usa un problema INVENTADO cuya solucion exacta conocemos, y
+# Cada prueba usa un problema inventado cuya solucion exacta conocemos, y
 # comprueba que nuestro metodo la encuentra. Tambien se prueba que las
 # protecciones del codigo (pivote nulo, derivada nula, etc.) avisan con un
 # error en vez de dar un resultado falso o quedarse en un bucle.

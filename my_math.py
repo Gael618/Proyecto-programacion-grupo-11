@@ -2,7 +2,6 @@
 # SONDA A MARTE (Ares-I) - Modulo: my_math.py
 # Metodos numericos genericos: caseros (my_...) y de librerias (numpy/scipy).
 # Aqui no hay datos fisicos ni graficas, solo matematicas reutilizables.
-# Sin recursion, sin tensores 3D y con bucles clasicos donde el algoritmo es secuencial.
 # ****************************************************************************
 
 import numpy as np
@@ -32,8 +31,7 @@ def my_gauss(A, b):
     # 1) Eliminacion hacia delante: hacemos ceros debajo de la diagonal.
     #    En la columna i restamos a cada fila k > i un multiplo de la fila i
     #    para anular A[k, i]. Asi la matriz queda triangular superior.
-    #    (Mismo esquema que Gauss de week6: cada fila se opera ENTERA, sin
-    #    recorrer sus elementos uno a uno.)
+    #    (Mismo esquema que Gauss de week6)
     for i in range(n):
         # Pivoteo parcial: fila (de la i hacia abajo) con mayor |valor| en la
         # columna i. argmax da la posicion dentro de A[i:, i]; por eso se suma i.
@@ -97,7 +95,7 @@ def my_jacobi(A, b, tol=1e-10, max_iter=500):
 
 def my_gauss_seidel(A, b, tol=1e-10, max_iter=500):
     """Metodo de Gauss-Seidel. Igual que Jacobi, pero cada componente usa ya
-    los valores NUEVOS calculados en la misma iteracion (converge mas rapido).
+    los nuevos valores calculados en la misma iteracion (converge mas rapido).
 
     Devuelve (x, iteraciones). Lanza ValueError si hay un 0 en la diagonal
     y RuntimeError si no converge en max_iter iteraciones."""
@@ -131,7 +129,7 @@ def my_gauss_seidel(A, b, tol=1e-10, max_iter=500):
 
 
 def gauss_numpy(A, b):
-    """Gauss de libreria: numpy.linalg.solve (LAPACK, eliminacion con pivoteo)."""
+    """Gauss de libreria: numpy.linalg.solve"""
     A = np.asarray(A, dtype=float)
     b = np.asarray(b, dtype=float)
     return np.linalg.solve(A, b)
@@ -327,7 +325,7 @@ def interpolacion_numpy(x_tab, y_tab, x):
 
 
 # ----------------------------------------------------------------------------
-# APARTADO 5: DERIVACION NUMERICA (vectorizada con slicing, sin bucles)
+# APARTADO 5: DERIVACION NUMERICA (vectorizada con slicing)
 # ----------------------------------------------------------------------------
 
 def my_3ptos_centrales(t, f):

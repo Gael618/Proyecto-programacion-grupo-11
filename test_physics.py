@@ -66,7 +66,7 @@ def test_apartado4_densidad():
 
     r = rho["numpy.interp"]
     assert abs(r[0] - 1.225) < 1e-3
-    assert np.all(np.diff(r) <= 1e-12)                          # al subir, el aire no se densifica
+    assert np.all(np.diff(r) <= 1e-12)                          # la densidad no aumenta con la altura
     assert_allclose(r[h["Trapecio"] > 30000], 0.018, atol=1e-12)   # saturacion por encima de 30 km
 
 

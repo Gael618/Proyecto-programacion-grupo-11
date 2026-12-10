@@ -1,6 +1,6 @@
 # ****************************************************************************
 # SONDA A MARTE (Ares-I) - Modulo: gui.py
-# Dashboard interactivo en UNA sola ventana de matplotlib (matplotlib.widgets):
+# Dashboard interactivo en una única ventana de matplotlib (matplotlib.widgets):
 #   - RadioButtons: menu lateral para cambiar entre los 6 apartados.
 #   - Slider: solo en el apartado 6, controla v_target y recalcula t_crit.
 #   - ax.text: resultado numerico e interpretacion fisica dentro de la grafica.
@@ -16,7 +16,7 @@ NOMBRES = ["1. Sistema lineal", "2. Regresión", "3. Integración",
            "4. Interpolación", "5. Derivación", "6. Ecuación no lineal"]
 
 # Posicion de la leyenda de cada vista (indice = apartado) para que no tape datos
-# ni el cuadro de texto. En la vista 6 se coloca a mano (ver vista6).
+# ni el cuadro de texto. En la vista 6 se coloca a mano.
 LOC_LEYENDA = ["center right", "lower right", "lower right",
                "center right", "lower center", "upper right"]
 # Vista 6: esquina superior derecha de la leyenda en el 72 % de la altura de los ejes.

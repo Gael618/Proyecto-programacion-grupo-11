@@ -42,7 +42,7 @@ densidades_tab = array([1.225, 0.736, 0.413, 0.194, 0.088, 0.040, 0.018], dtype=
 
 # Telemetria de vuelo
 def v(t):
-    """Velocidad teorica del cohete [m/s] (modelo logistico del enunciado).
+    """Velocidad teorica del cohete [m/s] según el enunciado.
     t en segundos. Es creciente: v(0) ~ 0.6 m/s y v(120) ~ 2263 m/s."""
     return 2500 * (1 / (1 + exp(-0.05 * (t - 60)))) - 118
 
@@ -189,7 +189,7 @@ def apartado4(h, t=t_vuelo):
     H_MAX = altitudes_tab[-1]              # 30000 m: techo de la tabla
     h_real = array(h, dtype=float)         # copia float64: no tocamos el array original
 
-    # Primer instante en que h supera 30 km, sin recorrer los datos con un bucle:
+    # Primer instante en que h supera 30 km:
     # 'fuera' es un array de True/False y argmax devuelve la posicion del PRIMER
     # True (True cuenta como 1, el maximo). h[0] = 0 (despega desde el suelo),
     # asi que ese primer True nunca es el nodo 0 y siempre existe el nodo anterior.
@@ -203,7 +203,7 @@ def apartado4(h, t=t_vuelo):
         fraccion = (H_MAX - h_real[k_nodo - 1]) / (h_real[k_nodo] - h_real[k_nodo - 1])
         t_cruce = t[k_nodo - 1] + fraccion * (t[k_nodo] - t[k_nodo - 1])
 
-    # SATURACION (clip) fisica: la tabla llega solo hasta 30 km. Por encima no hay
+    # SATURACION fisica: la tabla llega solo hasta 30 km. Por encima no hay
     # datos, asi que h se recorta a 30 km y rho se queda en 0.018 kg/m^3.
     # Es una aproximacion conservadora: la densidad real sigue bajando, asi que
     # sobrestimamos rho y, con ella, la presion dinamica q = rho v^2 / 2.
@@ -292,8 +292,5 @@ def apartado6(v_target=340.0):
         lineas.append(f"{metodo:14s}: t_crit = {t_crit:.6f} s | |f(t)| = {abs(f(t_crit)):.1e} m/s")
     lineas.append(f"-> El cohete alcanza {v_target:.0f} m/s (Mach {v_target / 340:.2f} a nivel del mar)")
     lineas.append(f"   a los {sol['my_newton']:.2f} s del despegue.")
-    # Nota fisica: 340 m/s es Mach 1 solo a nivel del mar. En t = 30 s el
-    # cohete esta a h ~ 4.1 km, donde T ~ 261 K y a = sqrt(1.4*287*T) ~ 324 m/s.
-    # Con a(h) real, Mach 1 se alcanza en t ~ 29.3 s (h ~ 3.9 km, a ~ 325 m/s).
     texto = "\n".join(lineas)
     return sol, texto
