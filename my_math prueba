@@ -1,9 +1,5 @@
 # ****************************************************************************
 # SONDA A MARTE (Ares-I) - Modulo: my_math.py
-# Metodos numericos genericos: caseros (my_...) y de librerias (numpy/scipy).
-# Aqui no hay datos fisicos ni graficas, solo matematicas reutilizables.
-# Operaciones vectorizadas con numpy; solo quedan bucles donde el algoritmo
-# es intrinsecamente secuencial (pivote a pivote, iteraciones hasta converger).
 # ****************************************************************************
 
 import numpy as np
