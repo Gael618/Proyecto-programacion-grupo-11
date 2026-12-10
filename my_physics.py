@@ -98,8 +98,8 @@ def apartado1():
     for metodo in soluciones:
         x = soluciones[metodo]
         residuo = norm(A_masas @ x - b_masas)     # ||A x - b||_2 con el sistema original
-        linea = (f"{metodo:16s}: m = [{x[0]:.2f}, {x[1]:.2f}, {x[2]:.2f}] kg"
-                 f" | residuo = {residuo:.1e}")
+        linea = (f"{metodo:16s}: m = [{x[0]:.0f}, {x[1]:.0f}, {x[2]:.0f}] kg"
+                 f" | residuo = {residuo:.2g}")
         # Solo los metodos iterativos tienen un numero de iteraciones
         if metodo == "my_jacobi":
             linea += f" | {it_jac} iter."
@@ -108,8 +108,8 @@ def apartado1():
         lineas.append(linea)
 
     m1, m2, m3 = soluciones["my_gauss"]
-    lineas.append(f"-> Masa total = {m1 + m2 + m3:.2f} kg (enunciado: 50000 kg)")
-    lineas.append(f"   m1 = {m1:.2f} kg = 2 m2 ({2 * m2:.2f} kg): se cumple la relación del enunciado.")
+    lineas.append(f"-> Masa total = {m1 + m2 + m3:.0f} kg (enunciado: 50000 kg)")
+    lineas.append(f"   m1 = {m1:.0f} kg = 2 m2 ({2 * m2:.0f} kg): se cumple la relación del enunciado.")
     lineas.append("   Las tres masas son positivas: reparto físicamente posible.")
     texto = "\n".join(lineas)
     return soluciones, texto
@@ -129,7 +129,7 @@ def apartado2():
 
     lineas = [f"my_regresion   : P = {theta_my[0]:.4f} V {theta_my[1]:+.4f} kPa",
               f"regresión numpy: P = {theta_np[0]:.4f} V {theta_np[1]:+.4f} kPa",
-              f"Dif. máx. entre métodos = {dif:.1e} kPa",
+              f"Dif. máx. entre métodos = {dif:.2g} kPa",
               f"R² = {R2:.5f}  (1 = ajuste perfecto)",
               f"-> Pendiente = {theta_np[0]:.2f} kPa/V: cada voltio del sensor",
               f"   equivale a {theta_np[0]:.2f} kPa de presión dinámica.",
@@ -165,10 +165,10 @@ def apartado3(t=t_vuelo, v_datos=v_vuelo):
     err_S = abs(hS - h_ex[::2]).max()      # comparamos solo en los nodos pares
     err_N = abs(hN - h_ex).max()
 
-    lineas = [f"h(120 s) Trapecio        = {hT[-1]:.1f} m",
-              f"h(120 s) Simpson         = {hS[-1]:.1f} m",
-              f"h(120 s) Trapecio scipy  = {hN[-1]:.1f} m",
-              f"h exacta(120 s)          = {h_ex[-1]:.1f} m",
+    lineas = [f"h(120 s) Trapecio        = {hT[-1]:.0f} m",
+              f"h(120 s) Simpson         = {hS[-1]:.0f} m",
+              f"h(120 s) Trapecio scipy  = {hN[-1]:.0f} m",
+              f"h exacta(120 s)          = {h_ex[-1]:.0f} m",
               f"Error máx. Trapecio       = {err_T:.2f} m",
               f"Error máx. Simpson (pares) = {err_S:.4f} m",
               f"Error máx. Trapecio scipy = {err_N:.2f} m",
@@ -216,9 +216,9 @@ def apartado4(h, t=t_vuelo):
     dif_L = abs(rho["my_lagrange"] - rho["numpy.interp"]).max()
 
     lineas = [f"ρ(0 s)  = {rho['numpy.interp'][0]:.3f} kg/m³ (nivel del mar)",
-              f"ρ(30 s) = {rho['numpy.interp'][30]:.4f} kg/m³ (h = {h_real[30]:.0f} m)",
-              f"Dif. máx. Vandermonde-numpy = {dif_V:.1e} kg/m³",
-              f"Dif. máx. Lagrange-numpy    = {dif_L:.1e} kg/m³"]
+              f"ρ(30 s) = {rho['numpy.interp'][30]:.3f} kg/m³ (h = {h_real[30]:.0f} m)",
+              f"Dif. máx. Vandermonde-numpy = {dif_V:.2g} kg/m³",
+              f"Dif. máx. Lagrange-numpy    = {dif_L:.2g} kg/m³"]
     if t_cruce is None:
         lineas.append("-> h no supera 30 km en el intervalo estudiado.")
     else:
@@ -258,7 +258,7 @@ def apartado5(t=t_vuelo, v_datos=v_vuelo):
     lineas = [f"a(0)   = {a_my[0]:.3f} m/s² (1.er orden) | {a0_3p:.3f} (3 ptos, 2.º orden)",
               f"a(120) = {a_my[-1]:.3f} m/s² (1.er orden) | {aN_3p:.3f} (3 ptos, 2.º orden)",
               f"a_max  = {a_my[i]:.2f} m/s² = {a_my[i] / g0:.2f} g en t = {t[i]:.0f} s",
-              f"Dif. máx. my_ vs numpy.gradient = {dif:.1e} m/s²",
+              f"Dif. máx. my_ vs numpy.gradient = {dif:.2g} m/s²",
               f"-> Máximo empuje neto hacia t = {t[i]:.0f} s, cerca del centro de la subida logística.",
               f"   {a_my[i] / g0:.2f} g < 4 g: carga estructural aceptable para la sonda."]
     texto = "\n".join(lineas)
@@ -289,7 +289,7 @@ def apartado6(v_target=340.0):
     lineas = []
     for metodo in sol:
         t_crit = sol[metodo]
-        lineas.append(f"{metodo:14s}: t_crit = {t_crit:.6f} s | |f(t)| = {abs(f(t_crit)):.1e} m/s")
+        lineas.append(f"{metodo:14s}: t_crit = {t_crit:.4f} s | |f(t)| = {abs(f(t_crit)):.2g} m/s")
     lineas.append(f"-> El cohete alcanza {v_target:.0f} m/s (Mach {v_target / 340:.2f} a nivel del mar)")
     lineas.append(f"   a los {sol['my_newton']:.2f} s del despegue.")
     texto = "\n".join(lineas)
