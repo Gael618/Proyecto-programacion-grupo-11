@@ -11,4 +11,4 @@
 - my_physics.py: Modelos y simulaciones físicas.
 - test_math.py: Pruebas de los métodos numéricos de my_math.py (problemas de solución conocida y protecciones).
 - test_physics.py: Pruebas de los 6 apartados de my_physics.py con los valores esperados.
-- Presentacion/: presentación PowerPoint de la defensa y capturas de las gráficas del programa (img/).
+- Presentacion: presentación PowerPoint de la defensa y capturas de las gráficas del programa .
